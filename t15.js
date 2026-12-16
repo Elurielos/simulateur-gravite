@@ -1,0 +1,4 @@
+const X=require('./load')();const{YR,DAY,AU,C2,G,build}=X;
+{const{w}=build('solaire');for(const n of['Mercure','Vénus','Terre','Lune','Jupiter','Soleil']){const b=w.B.find(b=>b.name===n),k=w.clock(b),e=w.orbit(b);console.log(n,'orbite',(k.own*(e?e.T:0)).toFixed(4)+' s/tour','total',((k.orb+k.surf)*YR).toFixed(4)+' s/an','périhélie +',e?(e.T*3*e.mu/(C2*e.a*(1-e.e**2))).toFixed(3)+' s':'')}w.advance(YR,1e9);w.tickClocks(YR);console.log('Terre accumulé',w.B.find(b=>b.name==='Terre').lag)}
+{const{w}=build('lune');const g=w.B.find(b=>b.name==='Géostationnaire'),T=w.B.find(b=>b.name==='Terre');console.log('géostationnaire vs sol',((w.clock(T).surf-w.clock(g).own)*DAY*1e6).toFixed(2),'µs/jour')}
+{const{w}=build('sgr');const b=w.B.find(b=>b.name==='Étoile proche'),k=w.clock(b);console.log('étoile proche',w.slow1(k.own)*w.orbit(b).T/60,'min par tour de',w.orbit(b).T/DAY,'j')}

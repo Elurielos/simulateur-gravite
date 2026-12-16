@@ -1,0 +1,5 @@
+const X=require('./load')();const{YR,AU,C,G,build,World,mk,MS}=X;
+// emballement : comparer à la formule exacte v = at/√(1+(at/c)²)
+{const{w}=build('negatif');const a=w.B[0],g=G*MS/(1.2*AU)**2;for(const T of[1,100,1e3,1e4,1e5,1e6,1e7,1e8,1e9]){const t0=Date.now();while(w.t<T*YR*.9999999&&Date.now()-t0<15000)w.advance(T*YR-w.t,300);const x=g*w.t/C,v=x/Math.sqrt(1+x*x);console.log(T,'ans t='+(w.t/YR).toExponential(3),'v/c',(a.vx/C).toPrecision(14),'théorie',v.toPrecision(14),'écart sép.',((w.B[0].x-w.B[1].x)/(1.2*AU)-1).toExponential(1),'ms',Date.now()-t0,'γ',(1/Math.sqrt(1-(a.vx/C)**2)).toPrecision(4),'lag%',(w.clock(a).orb?w.slow1(w.clock(a).orb)*100:0).toFixed(2))}}
+// électron libre ultra-rapide en orbite : énergie conservée en champ faible à 0,9 c
+{const w=new World(),a=mk('T','trou',10*MS),b=mk('s','sonde',1e3);b.x=1e9;b.y=-3e8;b.vy=.9*C;w.B=[a,b];w.rebase();const E0=w.energy();w.advance(5,2000);const E=w.energy();console.log('0,9 c :',Math.hypot(b.vx,b.vy)/C,'t',w.t,'dE/K',(E.E-E0.E)/(1e3*C*C))}

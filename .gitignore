@@ -1,0 +1,17 @@
+# app Mac compilée
+mac/build/
+# fichiers temporaires
+.DS_Store
+*.log
+*.tmp
+*~
+__pycache__/
+shots/
+v5/
+v6/
+edit*.py
+e1*.py
+*.v[1-6].js
+*.b.js
+# réglages locaux de Claude
+.claude/settings.local.json

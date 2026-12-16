@@ -1,0 +1,2 @@
+Jost et Figtree : SIL Open Font License 1.1 (textes complets dans OFL-Jost.txt et OFL-Figtree.txt).
+Sous-ensemble latin, polices variables, issues de Google Fonts.

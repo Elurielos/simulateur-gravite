@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Simulateur de gravité</title>
+<meta name="claude:search" content="Simulateur 3D d'univers en français, bac à sable gravitationnel à N corps. On place des astres, on lance des astéroïdes, on fait naître la vie et des peuples qui commercent ou se font la guerre jusqu'entre galaxies, on ouvre des portails vers des dimensions aux lois différentes, on use de pouvoirs divins. Nappe de l'espace-temps en 3D, années relativistes, univers enregistrés. Fond bleu nuit de carte du ciel, panneau de réglages à droite. Genre : god game, jeu de simulation spatiale.">
+<meta name="description" content="Crée ton univers : place des étoiles et des planètes, lance des astéroïdes, fais naître la vie. Simulateur de gravité gratuit, dans le navigateur.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simulateur de gravité">
+<meta property="og:title" content="Simulateur de gravité">
+<meta property="og:description" content="Crée ton univers : place des étoiles et des planètes, lance des astéroïdes, fais naître la vie.">
+<meta property="og:url" content="https://elurielos.github.io/simulateur-gravite/">
+<meta property="og:image" content="https://elurielos.github.io/simulateur-gravite/apercu.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gravité">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06121c;--pan:#0d2536;--pan2:#143449;--line:#2a5069;--ink:#e8f1f5;--mut:#9dbccb;--acc:#ff7657;--ok:#9fe3c0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Jost,Futura,'Avenir Next',system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:0 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mut)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+input[type=range]{appearance:none;background:none;width:100%;height:30px;margin:0;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--acc);border:3px solid var(--pan)}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:3px solid var(--pan)}
+input.mul{background:linear-gradient(var(--mut),var(--mut)) center/2px 16px no-repeat}
+button.go{background:var(--acc);color:#2a0d05;border-color:var(--acc);font-weight:600}
+small,.s{font-size:13.5px;color:var(--mut)}
+[hidden]{display:none!important}
+#app{--r:0px;--b:0px;--pw:372px;--op:88%;--tx:1;--gls:color-mix(in srgb,#0b2030 var(--op),transparent);height:100%;position:relative;overflow:hidden;background:var(--bg)}
+@media(max-width:860px){#app{display:grid;grid-template:minmax(0,1fr) auto 40%/minmax(0,1fr);grid-template-areas:"sky" "bar" "pan"}#app.min{grid-template-rows:minmax(0,1fr) auto 58px}#app.min .tab{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body><div id="app">
+<style>
+#sky{grid-area:sky;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv.add{cursor:crosshair}
+#top{position:absolute;left:16px;top:14px;width:min(350px,calc(100% - 32px));pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1{font-size:22px;margin-bottom:8px;pointer-events:none}
+#scn{width:100%;background:var(--gls);font-family:Jost,Futura,'Avenir Next',system-ui,sans-serif;font-size:18px}
+#note{margin-top:6px;background:var(--pan);border-radius:8px;padding:0 14px}
+#note summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mut);font-size:14.5px}
+#note summary::after{content:"Ouvrir";margin-left:auto;font-size:13.5px}#note[open] summary::after{content:"Fermer"}
+#note p{margin:0 0 10px;font-size:15px}#note p b{font-weight:600;color:var(--acc)}
+#note button{min-height:36px;margin-bottom:12px;font-size:14px}
+#acts{display:flex;gap:6px;margin-top:6px}#acts button{flex:1 1 auto;min-height:40px;padding:0 6px;font-size:14.5px;background:var(--gls)}#acts #bnap[aria-pressed=true]{background:var(--ink);color:#0a1c29;font-weight:600}
+#nap{position:absolute;left:16px;bottom:44px;width:min(350px,calc(100% - 92px));background:var(--gls);border:1px solid var(--line);border-radius:8px;padding:10px 14px 4px}#nap p{margin:0 0 5px}#nap>i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#183e58,#2c6686,#6896a8,#d6a478,#ff7657,#ffe2be)}#nap #nrg{display:flex;justify-content:space-between;gap:12px;margin:4px 0 2px;font-size:14px}#nap .seg button{min-height:38px;padding:0 4px;font-size:14px}#nap.neg>i{background:linear-gradient(90deg,#78d6a8,#183e58 48%,#6896a8,#ff7657,#ffe2be)}#nap details.in{border-top:1px solid var(--line)}#nap details p{font-size:14.5px;margin:0 0 8px}#nap summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--mut);font-size:14.5px}#nap{max-height:calc(100% - 245px);overflow:auto}#nap dl div{font-size:14px;padding:4px 0}#nap details button{min-height:38px;width:100%;font-size:14.5px;margin-bottom:10px}
+#cv.nap{cursor:grab}
+#uni{width:min(620px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 24px));padding:0;border:1px solid var(--line);border-radius:12px;background:var(--pan);color:var(--ink)}#uni::backdrop{background:rgba(3,10,17,.66)}#uin2{padding:20px 22px 24px}#uni header{display:flex;align-items:center;gap:12px;margin-bottom:14px}#uni header h2{flex:1;font-size:24px}#uni h3{font-size:19px;margin:24px 0 8px}
+.sv{display:flex;gap:8px}.sv button{flex:none;min-width:124px}#umsg{background:var(--ink);color:#0a1c29;border-radius:8px;padding:9px 13px;font-size:14.5px;margin:10px 0 0}
+#ulist{list-style:none;margin:0;padding:0}#ulist li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:start}#ulist li.no{display:block;color:var(--mut)}#ulist img,#ulist li>i{width:128px;height:80px;border-radius:6px;background:var(--bg);display:block;object-fit:cover}#ulist b{display:block;font:500 18px/1.25 Jost,Futura,'Avenir Next',system-ui,sans-serif;overflow-wrap:anywhere}#ulist small{display:block}#ulist span{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#ulist span button{min-height:38px;padding:0 10px;font-size:14px}#ulist span button:first-child{border-color:var(--ink)}button.warn{border-color:var(--acc);color:#ffb39e}
+#ulist b em{font:500 13px Figtree,sans-serif;color:var(--ok);margin-left:8px}
+#uses{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:14px 0 0}#uses div{flex:1}#uses b{font-weight:500;display:block}
+input[type=color]{width:52px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+@media(max-width:860px){#acts button{font-size:14px;min-height:38px}#nap{left:10px;bottom:10px;width:min(300px,calc(100% - 74px));padding:7px 10px 0;max-height:calc(100% - 118px);overflow:auto}#nlg{display:none}#nap summary{min-height:34px}#nap .opt{min-height:38px}#top{display:flex;flex-wrap:wrap;gap:6px}#scn{flex:1 1 0;order:1}#note{order:2;margin:0;padding:0}#note:not([open]) summary{width:44px;min-height:44px;justify-content:center;font-size:0}#note:not([open]) summary::after{content:"?";font-size:20px;margin:0}#acts{order:3;flex:1 1 100%;margin:0}#note[open]{order:4;flex:1 1 100%;padding:0 14px;max-height:180px;overflow:auto}#sky:has(#nap:not([hidden])) #scale,#sky:has(#nap:not([hidden])) #chips{display:none}#nap details.in[open]{max-height:none}#uin2{padding:16px}#ulist li{grid-template-columns:84px minmax(0,1fr);gap:10px}#ulist img,#ulist li>i{width:84px;height:53px}}
+#scale{position:absolute;left:16px;bottom:12px;font-size:14.5px;color:var(--ink);pointer-events:none;white-space:pre}
+#scale i{display:block;height:6px;border:1px solid var(--mut);border-top:0;margin-top:3px}
+#zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px}
+#zoom button{width:44px;padding:0;background:var(--gls);display:grid;place-items:center}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#chips{position:absolute;right:14px;top:14px;display:grid;gap:6px;justify-items:end;max-width:calc(100% - 396px)}#chips>*{background:var(--gls);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.3}#chips em{font-style:normal}#chips button{display:flex;gap:8px;align-items:center;min-height:40px;padding:0 12px}#chips svg{width:16px;height:16px}#chips button b{font-weight:500;color:var(--acc)}
+#toasts{position:absolute;right:72px;bottom:14px;width:min(380px,calc(100% - 190px));display:grid;gap:6px;pointer-events:none}
+#toasts p{margin:0;background:var(--ink);color:#0a1c29;border-radius:8px;padding:9px 13px;font-size:14.5px}
+@media(max-width:860px){#top h1{display:none}#top{left:10px;top:10px;width:min(330px,calc(100% - 20px))}#toasts{right:64px}#chips{top:auto;right:auto;left:10px;bottom:40px;justify-items:start;max-width:62%}#chips>*{font-size:13.5px;padding:6px 10px}#chips em{display:none}}
+#home{width:min(760px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--pan);color:var(--ink);overflow:auto;overscroll-behavior:contain}#home::backdrop{background:color-mix(in srgb,var(--bg) 55%,transparent)}#hin{padding:22px 24px 26px;min-width:0}#hin h2{font-size:28px;margin:0 0 14px}#hin h3{font-size:19px;margin:24px 0 8px}
+#hcont{display:block;width:100%;text-align:left;padding:10px 16px;min-height:56px}#hcont b{display:block;font-size:19px;font-weight:600}#hcont small{display:block;font-size:14px;font-weight:400;overflow-wrap:anywhere}#hcont small{color:inherit;opacity:.8}#hcont:hover small,#hcont:focus-visible small{color:inherit;opacity:.85}
+#hmine{list-style:none;margin:0;padding:0;display:grid;gap:8px}#hmine li.no{color:var(--mut)}#hmine li button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:8px;align-items:center}#hmine li.on button{border-color:var(--ink)}#hmine img,#hmine li button>i{width:96px;height:60px;border-radius:6px;background:var(--bg);display:block;object-fit:cover}#hmine b{display:block;font:500 17px/1.25 Jost,Futura,"Avenir Next",system-ui,sans-serif;overflow-wrap:anywhere}#hmine small{display:block;color:var(--mut);overflow-wrap:anywhere}#hmanage,#hnew{margin-top:10px}
+#hscn{display:grid;gap:4px}#hscn .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}#hscn .card{display:block;text-align:left;padding:10px 12px;min-height:64px;min-width:0}#hscn .card b{display:block;font-weight:600;overflow-wrap:anywhere}#hscn .card span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:14px}
+#hfoot{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:860px){#home{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}#hin{padding:16px 14px 22px}#hscn .grid{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}#hmine li button{grid-template-columns:72px minmax(0,1fr)}#hmine img,#hmine li button>i{width:72px;height:45px}}
+</style>
+<section id="sky" aria-label="Espace simulé">
+ <canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" tabindex="0" aria-label="Vue de l'espace : glisser pour se déplacer, molette ou pincement pour zoomer, cliquer sur un astre pour le régler"></canvas>
+ <div id="top"><h1>Simulateur de gravité</h1>
+  <select id="scn" aria-label="Scénario ou univers enregistré"></select>
+  <div id="acts"><button id="bhome" title="Accueil (touche Début)">Accueil</button><button id="bsav" title="Enregistrer cet univers (Ctrl+S)">Enregistrer</button><button id="buni">Mes univers</button></div><div id="vw" class="seg" aria-label="Vue"><button id="v2" title="Vue de dessus (V)">2D</button><button id="v3" title="Vue en relief (V)">3D</button><button id="bnap" title="Voir la nappe de l'espace-temps (N)">Espace-temps</button></div>
+  <details id="note"><summary>À observer</summary><p id="nt"></p><p id="nx"></p><button id="orig">Revenir au scénario d'origine</button></details></div>
+ <div id="nap" hidden><p class="s" id="nlg">Temps perdu par une horloge immobile</p><i></i><p id="nrg"><span id="nlo"></span><span id="nhi"></span></p>
+  <details id="nmore"><summary>Réglages de la nappe</summary><div class="seg" id="nmode"><button data-m="amp">Creux amplifiés</button><button data-m="vrai">Proportions réelles</button></div><label class="opt"><span>Année relativiste de chaque astre</span><input type="checkbox" class="sw" id="nrel" checked></label>
+  <label class="sl"><span>Relief</span><input type="range" id="nsl" min=".3" max="2" step=".05" value="1"></label>
+  <label class="sl"><span>Vitesse de la lumière<output id="nlv"></output></span><input type="range" id="nli" min="0" max="2.477" step=".01" value="0"></label>
+  <details class="in" open><summary id="nyt">Année relativiste</summary><div id="nyc"></div></details>
+  <details class="in"><summary>Comprendre cette image</summary><p>Une masse ralentit le temps autour d'elle. La nappe s'enfonce là où le temps ralentit, et les astres se déplacent le long de ses pentes. C'est une image : l'espace réel ne s'enfonce dans rien.</p><p id="nex"></p><p>Glissez pour tourner, utilisez la molette pour zoomer. Maj ou clic droit pour vous déplacer.</p><button id="nyr">Tableau des années relativistes</button></details></details></div>
+ <div id="scale"><span id="xy"></span><div id="scl"><span id="sct"></span><i id="scb"></i></div></div>
+ <button id="cshow">Afficher l'interface</button><div id="chips"></div><div id="toasts" role="status"></div>
+ <div id="zoom"><button id="zi" aria-label="Zoomer"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zo" aria-label="Dézoomer"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zf" aria-label="Recadrer la vue"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+</section>
+<style>
+#bar{grid-area:bar;background:var(--pan);border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#bar .g{display:flex;gap:6px;align-items:center}
+#play{width:104px}.ic{width:44px;padding:0;display:grid;place-items:center}#rev[aria-pressed=true]{background:var(--ink);color:#0a1c29}#chips .rv{background:var(--ink);color:#0a1c29;font-weight:600}button:disabled{opacity:.45;cursor:default}#time{min-width:158px;font-family:Jost,Futura,'Avenir Next',system-ui,sans-serif;font-size:20px;line-height:1.15}#time small{display:block;font-family:Figtree,sans-serif}
+#spd{flex:1 1 190px}#spd label{display:flex;justify-content:space-between;gap:8px;font-size:14px}#spd i{font-style:normal}#spd output{color:var(--mut);text-align:right}
+#fr{max-width:190px}
+@media(max-width:1400px){#spd i{display:none}}
+@media(max-width:860px){#bar{padding:8px 10px;gap:6px 10px}#play{width:80px;padding:0}#time{font-size:17px;min-width:0;flex:1 1 120px}#spd{flex:1 1 170px}#spd i,#bar label[for=fr] span{display:none}#fr{max-width:138px}}
+</style>
+<section id="bar" aria-label="Temps et astre suivi">
+ <div class="g"><button id="play" class="go">Lecture</button><button id="rev" class="ic" aria-pressed="false" title="Inverser le temps" aria-label="Inverser le temps"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h15M8 4 4 8l4 4M20 16H5M16 12l4 4-4 4"/></svg></button><button id="rst" class="ic" title="Revenir à l'instant initial" aria-label="Revenir à l'instant initial"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button><button id="undo" class="ic" title="Annuler la dernière modification" aria-label="Annuler la dernière modification"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
+ <div id="time"><span id="tm"></span><small id="tl"></small></div>
+ <div id="spd"><label for="sp"><span>Vitesse<i> du temps</i></span><output id="spo"></output></label><input id="sp" type="range" min="-3" max="3" step=".02" value="0"></div>
+ <label class="g s" for="fr"><span>Suivre</span> <select aria-label="Astre suivi par la vue" id="fr"></select></label>
+</section>
+<style>
+#pan{grid-area:pan;background:var(--pan);border-left:1px solid var(--line);display:flex;flex-direction:column}#tabs,#sub{flex:none}.tab{flex:1 1 0;min-height:0}#sub{padding:10px 18px 0}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);padding:0 6px}
+#tabs button{flex:1 1 auto;border:0;background:none;border-radius:0;min-height:50px;padding:0 3px;font-size:14.5px;color:var(--mut);border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
+.tab{overflow-y:auto;padding:16px 18px 28px}
+.tab h2{font-size:20px;margin:22px 0 10px}.tab h2:first-child{margin-top:0}
+.row{margin-bottom:12px}.row .h{display:flex;gap:6px;align-items:center}
+.row .h label{flex:1;font-size:15px}.row .h input{width:106px;text-align:right;min-height:38px}.row .h select{min-height:38px;width:96px;padding:0 4px}.row .u{width:96px;padding-left:6px;color:var(--mut);font-size:14px}
+#who{display:flex;gap:8px;margin-bottom:10px}#who select{flex:1;font-family:Jost,Futura,'Avenir Next',system-ui,sans-serif;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.two label{font-size:14px;color:var(--mut)}.two select,.two input{width:100%;margin-top:3px;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{flex:1 1 auto;font-size:14.5px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(42,80,105,.6);font-size:14.5px}dt{color:var(--mut)}dd{margin:0;text-align:right}
+#t-ajout{padding-bottom:0}#afoot{display:flex;gap:8px;position:sticky;bottom:0;background:var(--pan);border-top:1px solid var(--line);margin:18px -18px 0;padding:12px 18px}#afoot button{flex:1}#st1,#st2,#st3{padding-top:16px}
+#phead{display:flex;gap:14px;align-items:center}#pcv{width:84px;height:84px;flex:none;border-radius:10px;background:var(--bg)}#phead b{display:block;font:500 22px/1.15 Jost,Futura,'Avenir Next',system-ui,sans-serif;overflow-wrap:anywhere}#phead small{display:block;margin-top:4px}#pfa{margin:8px 0 14px}#pfa dd{max-width:62%}
+#pmi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}#pmi button{display:flex;align-items:center;gap:8px;font-size:14.5px;text-align:left}#pmi i{border-radius:50%;flex:none}#pmi .rmm{color:var(--mut)}#stps button:nth-child(2){border-left:0}
+.fo{border-bottom:1px solid var(--line)}.fo>summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:50px}.fo>summary::-webkit-details-marker{display:none}.fo>summary h2{margin:0;flex:1}.fo>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}.fo[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}.fo[open]{padding-bottom:14px}.fo .fo{border:0}
+@media(max-width:860px){#pcv{width:46px;height:46px}#phead{gap:10px}#phead b{font-size:18px}#phead small{margin-top:1px}#t-ajout:not([data-st="3"]) #pfa{display:none}#stps{margin-top:8px}#stps button{min-height:38px}#afoot{padding:8px 16px;margin:12px -16px 0}#st1,#st2,#st3{padding-top:10px}}
+.ck{display:grid;gap:6px;margin-bottom:6px}.ck span{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13.5px;color:var(--mut)}.ck b{font:500 16px/1.2 Jost,Futura,'Avenir Next',system-ui,sans-serif;color:var(--ink);text-align:right}.ck span+span b{color:#ffcdb4}
+.sl{display:block;font-size:14.5px;margin-top:8px}.sl span{display:flex;justify-content:space-between}.sl output{color:var(--mut)}
+#rt .x td{border:0;padding:0 0 8px;text-align:left;font-size:13.5px;color:var(--mut)}#rt td{padding-bottom:2px}#rt th:not(:first-child){white-space:normal}
+#pal,#pat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pal button,#pat button{display:flex;align-items:center;gap:8px;text-align:left;min-height:44px;font-size:14px;line-height:1.15;padding:0 8px}
+.seg{display:flex}.seg button{flex:1;font-size:14.5px;border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:#0a1c29;font-weight:600}
+.co{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:center;margin-bottom:12px}.co b{font:500 17px Jost,Futura,'Avenir Next',system-ui,sans-serif}.co select{justify-self:end;min-height:38px}.co label{font-size:14px;color:var(--mut)}.co input{margin-top:2px;min-height:40px;color:var(--ink)}
+#pal i,#pat i{flex:none;border-radius:50%}#pal button[aria-pressed=true],#pat button[aria-pressed=true]{border-color:var(--acc);background:#3a2a2c}
+.law{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.law b{font:500 17px/1.2 Jost,Futura,'Avenir Next',system-ui,sans-serif}.law p{grid-column:1/-1;margin:0;font-size:14.5px;color:var(--mut)}.law em{grid-column:1/-1;font-style:normal;font-size:15px;color:var(--ink)}.law span{font-size:13.5px;color:var(--ok)}
+.sw{appearance:none;width:52px;height:30px;border-radius:15px;background:var(--bg);border:1px solid var(--mut);position:relative;cursor:pointer;margin:0;flex:none}
+.sw::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--mut);top:3px;left:3px;transition:left .15s}.sw:checked{background:var(--acc);border-color:var(--acc)}.sw:checked::after{left:25px;background:#fff}
+.opt{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer}.opt span{flex:1;font-size:15px}.opt small{display:block}
+.plot{width:100%;height:96px;display:block;background:var(--bg);border-radius:8px;margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:500;color:var(--mut);font-size:13.5px;padding:4px 6px 4px 0}td{padding:6px 6px 6px 0;border-top:1px solid rgba(42,80,105,.6)}th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}
+#jr,.jr{padding:0;margin:0;list-style:none;font-size:14.5px}#jr li,.jr li{padding:7px 0;border-bottom:1px solid rgba(42,80,105,.6)}#jr small,.jr small{display:block}
+.co.tri{grid-template-columns:repeat(3,1fr)}dd small{display:block;font-size:13.5px}dd .yes{color:var(--ok)}dd .no{color:#ffb39e}
+.steps{list-style:none;margin:12px 0 0;padding:0}.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:6px 0;color:var(--mut);font-size:15px}.steps li.ok,.steps li.now{color:var(--ink)}.steps li.now span{font-weight:600}.steps small{text-align:right}.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+details.m summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:500 18px Jost,Futura,'Avenir Next',system-ui,sans-serif}details.m li{margin-bottom:7px;font-size:14.5px}details.m ul{padding-left:18px;margin:0}
+#pows h2{margin:16px 0 8px}.pg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pg button{font-size:14.5px;line-height:1.2;text-align:left}.pg button[aria-pressed=true]{background:#ffe9b8;color:#2a1f05;border-color:#ffe9b8;font-weight:600}
+#pwd{position:sticky;top:-16px;z-index:2;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;margin:0;font-size:14.5px}
+#pgr{width:100%;height:230px;display:block;background:var(--bg);border-radius:8px;margin-bottom:12px;cursor:pointer}
+#plist{display:grid;gap:5px;margin-bottom:22px}#plist button{display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;line-height:1.2}#plist button i,.rel>i{flex:none;width:13px;height:13px;border-radius:50%}#plist span{flex:1}#plist small{display:block}#plist b{font-weight:500;font-size:14px;color:var(--mut);white-space:nowrap}#plist button[aria-pressed=true]{border-color:var(--ink);background:#1d4760}
+.rel{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(42,80,105,.6);font-size:15px}.rel select{min-height:38px;font-size:14.5px}.rb{grid-column:2/-1;height:5px;border-radius:3px;background:var(--bg);position:relative;overflow:hidden}.rb i{position:absolute;top:0;bottom:0}
+.dm{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.dm>div{flex:1}.dm b{display:block;font:500 17px/1.2 Jost,Futura,'Avenir Next',system-ui,sans-serif}.dm small{display:block;margin-top:2px}.dm span{font-size:13.5px;color:var(--ok)}.dm button{min-height:40px;font-size:14.5px}
+textarea{min-height:70px;padding:8px 10px;font-size:13.5px;margin:8px 0}
+@media(max-width:860px){#pan{border-left:0;border-top:1px solid var(--line)}.tab{padding:12px 16px 24px}#tabs button{min-height:44px;font-size:14.5px}#pal,#pat{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}}
+</style>
+<aside id="pan" aria-label="Réglages">
+ <div id="tabs" role="tablist"></div><div id="sub" class="seg" hidden></div>
+ <div class="tab" id="t-dieu" hidden><p id="pwd"></p><div id="pows"></div><h2>Remonter le temps</h2><label for="back" class="s" style="display:flex;justify-content:space-between"><span>Glissez vers la gauche</span><output id="backt"></output></label><input type="range" id="back" min="0" max="0" value="0" step="1" disabled><p class="s" style="margin:8px 0 0">Un pouvoir change l'état de l'univers d'un coup. Dès l'instant suivant, les lois de la physique reprennent la main.</p></div>
+ <div class="tab" id="t-peu" hidden><canvas id="pgr" aria-label="Carte des relations entre peuples : rouge pour la guerre, vert pour l'alliance, bleu pour le commerce"></canvas><div id="plist"></div>
+  <div id="pone" hidden><h2>Ce peuple</h2><div class="two"><label>Nom<input type="text" id="pn" maxlength="32"></label><label>Tempérament<select id="pt"></select></label></div><dl id="pinf"></dl><div class="btns" style="margin:12px 0"><button id="psav">Don de savoir</button><button id="pfle">Fléau</button><button id="pdis">Semer la discorde</button><button id="ppax">Paix divine</button><button id="pgo">Aller le voir</button></div><h2>Ses relations</h2><div id="prel"></div></div>
+  <h2>Chroniques</h2><ul id="plog" class="jr"></ul><h2>Règles du jeu</h2><div id="pev"></div><p class="s">Les peuples sont une fiction. Leurs armements suivent la course de Richardson (1960), leurs batailles la loi du carré de Lanchester (1916), et aucun ordre ne dépasse la lumière, sauf par un portail.</p></div>
+ <div class="tab" id="t-dim" hidden><h2>Dimensions</h2><div id="dl"></div><h2>Créer une dimension</h2><div class="two"><label>Contenu<select id="dwhat"></select></label><label>Lois<select id="dpre"></select></label></div>
+  <div class="co tri"><label>G multiplié par<input type="text" inputmode="decimal" id="dg" value="1"></label><label>Lumière divisée par<input type="text" inputmode="decimal" id="dc" value="1"></label><label>Gravité en<select id="df" style="width:100%;margin-top:2px;min-height:40px"><option value="0">1/r²</option><option value="1">1/r</option></select></label></div>
+  <button id="dport" class="go" style="width:100%">Créer et relier par un portail</button><div class="btns" style="margin-top:8px"><button id="dnew">Créer et y aller</button><button id="dlaw">Appliquer ces lois ici</button></div>
+  <p class="s" style="margin-top:14px">Chaque dimension vit en même temps que les autres, avec ses propres lois. Un astre qui entre dans un portail en ressort dans l'autre dimension avec la même vitesse. Double-cliquez sur un portail pour le franchir vous-même, ou suivez un voyageur avec la vue pour passer avec lui. Les univers parallèles sont une hypothèse, jamais observée.</p></div>
+ <div class="tab" id="t-astre"><div id="who"><select id="sel" aria-label="Astre à régler"></select><button id="del">Supprimer</button></div><div class="btns" style="margin-bottom:12px"><button id="cen">Centrer dessus</button><button id="near">Voir de près</button><button id="dup" title="Reprendre tous ses réglages pour un nouvel astre">Copier</button></div><div id="form"></div></div>
+ <div class="tab" id="t-ajout" hidden><div id="phead"><canvas id="pcv" aria-hidden="true"></canvas><div><b id="pti"></b><small id="psu"></small></div></div><dl id="pfa"></dl>
+ <div class="seg" id="stps"><button data-s="1">Modèle</button><button data-s="2">Réglages</button><button data-s="3">Position</button></div>
+ <div id="st1"><div id="mine"><h2>Mes modèles</h2><div id="pmi"></div></div><h2>Modèles</h2><div id="pal"></div><div id="path"><p class="s" style="margin:12px 0 6px">Objets théoriques, jamais observés. Un trou de ver demande deux bouches : placez-en deux.</p><div id="pat"></div></div>
+ </div><div id="st2" hidden><div id="pfm"></div><p class="s">Une période de rotation négative fait tourner l'astre dans l'autre sens.</p><div class="btns"><button id="prst">Valeurs du modèle</button><button id="pkeep">Garder dans mes modèles</button></div></div><div id="st3" hidden>
+ <h2>Le poser dans l'espace</h2><p class="s" style="margin:0 0 8px">Cliquez pour le poser ; tirez avant de relâcher pour le lancer. Sans tirer, il part :</p><div class="seg" id="amode"><button data-m="repos">Au repos</button><button data-m="orbite">En orbite circulaire</button></div>
+ <h2>Ou le placer exactement</h2><div class="seg" id="cmode" style="margin-bottom:12px"><button data-m="xy">Par coordonnées</button><button data-m="orb">Par son orbite</button></div>
+ <div id="corb" hidden><div class="co"><label style="grid-column:1/-1">Autour de<select id="oP" style="width:100%;margin-top:2px;min-height:42px;color:var(--ink)"></select></label><label>Demi-grand axe<input type="text" inputmode="decimal" id="oa" autocomplete="off"></label><label>Unité<select id="ou" style="width:100%;margin-top:2px;min-height:40px;color:var(--ink)"></select></label><label>Excentricité (0 à 0,98)<input type="text" inputmode="decimal" id="oe" autocomplete="off"></label><label>Direction du périastre (°)<input type="text" inputmode="decimal" id="ow" autocomplete="off"></label><label>Position sur l'orbite (°)<input type="text" inputmode="decimal" id="on" autocomplete="off"></label></div><div class="seg" id="odir" style="margin-bottom:4px"><button data-d="1">Sens direct</button><button data-d="-1">Sens rétrograde</button></div></div>
+ <div id="cxy"><div class="co"><b>Position</b><select id="aux" aria-label="Unité de position"></select><label>x<input type="text" inputmode="decimal" id="ax" autocomplete="off"></label><label>y<input type="text" inputmode="decimal" id="ay" autocomplete="off"></label></div>
+ <div class="co"><b>Vitesse</b><select id="auv" aria-label="Unité de vitesse"></select><label>vx<input type="text" inputmode="decimal" id="avx" autocomplete="off"></label><label>vy<input type="text" inputmode="decimal" id="avy" autocomplete="off"></label><label>ou vitesse totale<input type="text" inputmode="decimal" id="av" autocomplete="off"></label><label>et direction (°)<input type="text" inputmode="decimal" id="ad" autocomplete="off"></label></div>
+ <div class="btns"><button id="arest">Au repos</button><button id="acirc">Vitesse d'orbite circulaire</button></div><p class="s" id="aorg" style="margin:10px 0 0"></p></div></div><div id="afoot"><button id="anext">Régler</button><button id="aput" class="go">Placer l'astre</button></div></div>
+ <div class="tab" id="t-vie" hidden><div style="display:flex;margin-bottom:10px"><select id="vsel" aria-label="Planète ou cible" style="flex:1;font-family:Jost,Futura,'Avenir Next',system-ui,sans-serif;font-size:18px"></select></div>
+  <div class="btns" style="margin-bottom:10px"><button id="vcen">Centrer dessus</button><button id="vnear">Voir de près</button></div><div id="vst"></div><div class="btns" style="margin-top:10px"><button id="vnext">Passer à l'étape suivante</button></div>
+  <h2>Lancer des astéroïdes</h2><div class="seg" id="akind"><button data-k="roche">Rocheux</button><button data-k="glace">Glacé</button><button data-k="vie">Porteur de vie</button></div>
+  <div class="co tri" style="margin-top:10px"><label>Diamètre (km)<input type="text" inputmode="decimal" id="aD" autocomplete="off"></label><label>Vitesse (km/s)<input type="text" inputmode="decimal" id="aV" autocomplete="off"></label><label>Nombre<input type="text" inputmode="numeric" id="aN" autocomplete="off"></label></div><p class="s" id="ainf" style="margin:0 0 10px"></p><button id="vgo" class="go" style="width:100%"></button>
+  <h2>Événements</h2><p class="s" style="margin:0 0 4px">L'astronomie suit des lois ; la vie et les civilisations suivent un scénario. Ses durées sont calées sur la Terre, seul exemple connu, avec une part de hasard.</p><div id="evs"></div><h2>Histoire</h2><ul id="vh" class="jr"></ul></div>
+ <div class="tab" id="t-mes" hidden><h2>Années relativistes</h2><p class="s" style="margin:0 0 6px">Une horloge posée sur un astre bat moins vite qu'une horloge lointaine et immobile : sa vitesse et la gravité la ralentissent. La relativité fait aussi tourner chaque orbite.</p><table id="rt"><thead><tr><th>Astre</th><th>Année</th><th>Retard par année</th><th>Retard cumulé</th></tr></thead><tbody id="ry"></tbody></table><button id="rbig" style="width:100%;margin:10px 0 22px;font-size:14.5px"></button><div id="mes"></div><h2>Troisième loi de Kepler</h2><p class="s" style="margin:0 0 6px">T² M / a³ vaut 1 pour toute orbite non perturbée (années, masses solaires, UA). T est chronométré dans la simulation.</p><table><thead><tr><th>Astre</th><th>a</th><th>T mesuré</th><th>T²M/a³</th></tr></thead><tbody id="k3"></tbody></table><h2>Grandeurs conservées</h2><dl id="cons"></dl><h2>Journal</h2><ul id="jr"></ul></div>
+ <div class="tab" id="t-lois" hidden><h2>Lois appliquées</h2><p class="s" style="margin:0">Les constantes G et c gardent leur valeur réelle, sauf dans une dimension dont vous changez les lois. Les trois interrupteurs retirent un effet pour comparer avec l'approximation sans lui.</p><div id="laws"></div>
+  <details class="m"><summary>Ce que le modèle simplifie</summary><ul>
+  <li>Tous les mouvements sont dans un même plan ; les inclinaisons réelles sont ignorées. La force reste en 1/r², celle de l'espace à trois dimensions.</li>
+  <li>La gravité relativiste est traitée au premier ordre (1/c²) : tout près d'un trou noir, c'est une approximation. L'effet de la vitesse, lui, est complet, et rien ne dépasse la lumière ; sous la dernière orbite stable (6GM/c²), le corps est absorbé.</li>
+  <li>Les débris subissent la gravité des astres et agissent sur eux, mais ne s'attirent pas entre eux : un anneau ne se recondense pas en lune.</li>
+  <li>La dislocation de Roche est immédiate, et le transfert progressif de matière entre étoiles n'est pas simulé.</li>
+  <li>En temps long, les perturbations entre planètes sont négligées et la position sur l'orbite est indicative. Une résonance qui se défait lentement n'est donc pas vue.</li><li>L'atmosphère n'est pas simulée : l'habitabilité se lit sur la lumière reçue (Kopparapu et al., 2014), la masse et l'eau. La vie sous la glace n'est pas traitée.</li><li>Trou de ver, trou blanc, masse négative et étoile à quarks sont des solutions de la théorie, jamais observées.</li>
+  <li>Les marées ne freinent pas les rotations : la Lune ne s'éloigne pas de 3,8 cm par an.</li>
+  <li>Une galaxie est un potentiel lisse (Plummer) sans friction dynamique : deux galaxies se traversent sans fusionner.</li>
+</ul></details></div>
+ <div class="tab" id="t-vue" hidden><div id="pfl"></div><p class="s" id="pfq"></p>
+ <h2>Qualité et fluidité</h2><div class="seg" id="qpre"><button data-p="eco">Légère</button><button data-p="equ">Équilibrée</button><button data-p="max">Maximale</button></div><p class="s" style="margin:8px 0 0">« Légère » passe en 2D, sans carte graphique, à 30 images par seconde.</p><label class="opt"><span>Ajuster seul<small>Baisse la qualité dès que l'image saccade</small></span><input type="checkbox" class="sw" id="gauto"></label><div id="gq"></div>
+ <h2>Ce qui est simulé</h2><p class="s" style="margin:0 0 6px">Une fonction coupée ne coûte plus rien. Ce choix s'applique à tous les univers.</p><div class="btns"><button id="gonly">Gravité seule</button><button id="gall">Tout activer</button></div><div id="gm"></div>
+ <h2>Mémoire</h2><label class="sl"><span>Passé gardé en mémoire<output id="gmemo"></output></span><input type="range" id="gmem" min="0" max="60" step="5"><small>Sert au temps négatif et au retour en arrière. À zéro, les orbites reculent encore, mais les chocs et la vie ne se défont plus.</small></label><button id="gfree" style="width:100%;margin-top:10px">Libérer la mémoire maintenant</button>
+ <h2>Caméra</h2><p class="s" style="margin:0 0 6px">En 3D, glisser sert à :</p><div class="seg" id="gdrag"><button data-d="tour">Tourner</button><button data-d="pan">Se déplacer</button></div><p class="s" style="margin:8px 0 0">Le clic droit, ou Maj, fait l'inverse.</p><label class="opt"><span>Rotation lente automatique</span><input type="checkbox" class="sw" id="grot"></label>
+ <h2>Interface</h2><div id="gu"></div><div class="btns" style="margin-top:10px"><button id="gcine">Tout masquer (H)</button><button id="gdef">Réglages d'origine</button></div>
+ <h2>Quand la vue suit un astre</h2><div class="seg" id="orim"><button data-o="0">Suivre seulement</button><button data-o="1">En faire l'origine</button></div><p class="s" style="margin:8px 0 14px">« Suivre seulement » garde l'astre au centre de l'écran sans rien changer aux positions, aux vitesses ni aux trajectoires. « En faire l'origine » mesure tout par rapport à lui.</p><label class="s" for="ref" style="display:block;margin-bottom:4px">Origine des positions et des vitesses</label><select id="ref" style="width:100%;margin-bottom:8px"></select><h2>Afficher</h2><div id="shows"></div></div>
+<style>
+/* panneaux flottants au-dessus de la scène */
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tabs svg{width:22px;height:22px;margin:0 auto 3px}#tabs button span{display:block}
+#vw{margin-top:6px}#vw button{min-height:42px;background:var(--gls);padding:0 8px}#vw #bnap{flex:1.7}#vw button[aria-pressed=true]{background:var(--ink)}
+#cshow{display:none;position:absolute;right:14px;top:14px;background:var(--gls)}
+.cine #cshow{display:block}.cine #top,.cine #zoom,.cine #chips,.cine #scale,.cine #nap,.cine #bar,.cine #pan,.no-zoom #zoom,.no-msg #scale,.no-msg #chips,.no-bar #bar,.no-top #top{display:none!important}
+.blur #bar,.blur #pan,.blur #nap,.blur #note,.blur #acts button,.blur #scn{backdrop-filter:blur(14px) saturate(1.25)}
+#pfl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pfl div{background:rgba(3,12,20,.55);border-radius:8px;padding:9px 8px}#pfl b{display:block;font:500 18px/1.1 Jost,Futura,'Avenir Next',system-ui,sans-serif;white-space:nowrap}#pfl span{display:block;font-size:13px;line-height:1.2;color:var(--mut);margin-top:3px}#pfq{margin:8px 0 4px}
+.sl small{display:block;margin:-2px 0 6px}.opt select{min-height:38px}
+@media(min-width:861px){
+#sky{position:absolute;inset:0}
+#top{zoom:var(--tx)}#note{border:1px solid rgba(120,170,200,.18)}
+#bar{position:absolute;left:12px;right:calc(var(--r) + 12px);bottom:12px;z-index:2;background:var(--gls);border:1px solid rgba(120,170,200,.22);border-radius:14px;padding:9px 14px;box-shadow:0 10px 34px rgba(0,6,14,.45)}
+#pan{position:absolute;right:12px;top:12px;bottom:12px;width:calc(var(--pw) + 78px);z-index:3;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 78px;background:var(--gls);border:1px solid rgba(120,170,200,.22);border-radius:14px;overflow:hidden;box-shadow:0 10px 34px rgba(0,6,14,.45);transition:width .22s}
+#tabs{grid-column:2;grid-row:1/3;flex-direction:column;border:0;border-left:1px solid rgba(120,170,200,.18);padding:6px 0;overflow-y:auto;background:rgba(3,12,20,.3)}#tabs button{flex:0 0 auto;min-height:62px;font-size:13.5px;border:0;border-right:3px solid transparent;padding:6px 2px}#tabs button[aria-selected=true]{border-color:var(--acc);background:rgba(120,170,200,.12)}
+#sub{grid-column:1;grid-row:1}.tab{grid-column:1;grid-row:2;zoom:var(--tx)}#afoot{background:#0c2232}
+.min #pan{width:78px}.min #sub,.min .tab{display:none!important}.min #tabs{grid-column:1/3;border-left:0}
+#zoom{right:calc(var(--r) + 14px);bottom:calc(var(--b) + 10px)}#toasts{right:calc(var(--r) + 72px);bottom:calc(var(--b) + 10px);width:min(380px,calc(100% - var(--r) - 480px))}#chips{right:calc(var(--r) + 14px);max-width:calc(100% - var(--r) - 396px)}#scale{bottom:calc(var(--b) + 10px)}#nap{bottom:calc(var(--b) + 56px);max-height:calc(100% - var(--b) - 300px)}
+}
+@media(max-width:860px){#tabs button{flex:1 0 auto;min-height:56px;font-size:13px;padding:0 8px}#tabs svg{width:20px;height:20px;margin-bottom:1px}#top{gap:6px}#top{width:calc(100% - 20px)}#scn{flex:1 1 60%}#acts{order:3;flex:1 1 auto;gap:4px}#vw{order:3;flex:1 1 auto;margin:0}#vw button,#acts button{min-height:38px;font-size:13.5px;padding:0 5px;white-space:nowrap}#vw #v2,#vw #v3{flex:0 0 36px;padding:0}#acts button{letter-spacing:-.01em}#vw #bnap{flex:1 0 auto}#acts button{min-width:0}#pfl{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){#tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}#tabs.more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 28px),transparent)}#tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}}
+</style>
+</aside>
+</div>
+<dialog id="uni" aria-labelledby="uht"><div id="uin2"><header><h2 id="uht">Mes univers</h2><button id="uclose">Fermer</button></header>
+ <label for="unom" class="s">Enregistrer l'univers affiché sous le nom</label><div class="sv" style="margin-top:4px"><input type="text" id="unom" maxlength="60" autocomplete="off"><button id="usave" class="go">Enregistrer</button></div><p id="umsg" role="status" hidden></p><p class="s" id="uwh" style="margin:10px 0 0"></p>
+ <label class="opt"><span>Sauvegarde automatique<small>Met à jour chaque minute l'univers enregistré que vous avez ouvert</small></span><input type="checkbox" class="sw" id="uauto"></label>
+ <div id="uses" hidden><div><b>Dernière session non enregistrée</b><small id="usd"></small></div><button id="usl">Reprendre</button></div>
+ <h3>Univers enregistrés</h3><ul id="ulist"></ul>
+ <h3>Partager</h3><div class="btns"><button id="ushare" class="go">Partager ce monde</button></div><p class="m" style="color:var(--mut);margin:.3em 0 0">Crée un lien qui contient ce monde : la personne qui l’ouvre le retrouve tel quel.</p>
+ <h3>Fichier et texte</h3><div class="btns"><button id="ufile">Télécharger l'univers affiché</button><button id="uopen">Ouvrir un fichier</button></div><input type="file" id="uin" accept=".json,application/json" hidden>
+ <details class="m"><summary style="font:inherit;color:var(--mut)">Copier ou coller le texte d'un univers</summary><textarea id="utx" aria-label="Univers au format texte" placeholder="Collez ici un univers copié"></textarea><div class="btns"><button id="ucopy">Copier l'univers affiché</button><button id="uload">Charger le texte</button></div></details></div></dialog>
+<dialog id="home" aria-labelledby="hht"><div id="hin"><h2 id="hht">Simulateur de gravité</h2>
+ <button id="hcont" class="go"><b>Continuer</b><small id="hcd"></small></button>
+ <h3>Mes mondes</h3><ul id="hmine"></ul><button id="hmanage">Gérer mes mondes</button>
+ <h3>Mondes disponibles</h3><div id="hscn"></div><button id="hnew">Nouveau monde vide</button>
+ <div id="hfoot"><label class="opt"><span>Au lancement, reprendre directement mon dernier monde</span><input type="checkbox" class="sw" id="hskip"></label></div></div></dialog>
+<script>
+/*PHYSICS*/
+/*LIFE*/
+/*MULTI*/
+</script>
+<script>
+/*APP*/
+</script>
+</body></html>
