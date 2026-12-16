@@ -114,7 +114,7 @@ const an=x=>x-TAU*Math.round(x/TAU);
 
 /* ---------- dessin ---------- */
 /* place prise par les panneaux flottants : la scène se centre dans ce qui reste */
-const ins={r:0,b:0};
+const ins={r:0,b:0},SHORT=matchMedia('(max-height:500px) and (orientation:landscape)'),NARROW=matchMedia('(max-width:860px) and (min-height:501px),(max-width:860px) and (orientation:portrait)');
 const side=()=>($('note').open||nap.sheet)&&W-ins.r>800?376:0,CX=()=>(side()+W-ins.r)/2,CY=()=>(H-ins.b)/2,room=()=>Math.max(60,Math.min(W-ins.r-side(),(H-ins.b)*1.1));
 const sx=x=>CX()+(x-cam.x)*cam.s,sy=y=>CY()-(y-cam.y)*cam.s;
 /* position à l'écran, en 2D comme en 3D */
@@ -531,7 +531,7 @@ const TABS=[['astre','Astre'],['ajout','Ajouter'],['dieu','Pouvoirs'],['vie','Vi
 const ICO={astre:'M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M4.2 16.4C2.600 18.300 2.200 19.800 3 20.600c1.500 1.500 7.400-1.900 12.300-6.800S22.100 3 20.600 1.500',ajout:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8',dieu:'M13 2 5 14h6l-1 8 8-12h-6z',vie:'M5 19c0-9 5-14 15-14 0 10-5 15-14 14M5 21c1-5 4-8 8-10',peu:'M6 21V4M6 4h12l-3 4 3 4H6',dim:'M9 5a6 6 0 1 0 0 12A6 6 0 0 0 9 5M15 7a6 6 0 1 1 0 12 6 6 0 0 1 0-12',plus:'M4 20V10M10 20V4M16 20v-7M21 20H3',vue:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'};
 $('tabs').innerHTML=TABS.map(t=>`<button role="tab" id="b-${t[0]}" aria-controls="${t[0]==='plus'?'sub':'t-'+t[0]}"><svg class="i" viewBox="0 0 24 24"><path d="${ICO[t[0]]}"/></svg><span>${t[1]}</span></button>`).join('');$('sub').innerHTML=SUB.map(t=>`<button id="b-${t[0]}">${t[1]}</button>`).join('');
 let last='mes';
-function tabsMore(){const t=$('tabs');if(!matchMedia('(max-width:860px)').matches){t.classList.remove('more-r','more-l');return}t.classList.toggle('more-r',t.scrollLeft+t.clientWidth<t.scrollWidth-2);t.classList.toggle('more-l',t.scrollLeft>2)}
+function tabsMore(){const t=$('tabs');if(!NARROW.matches){t.classList.remove('more-r','more-l');return}t.classList.toggle('more-r',t.scrollLeft+t.clientWidth<t.scrollWidth-2);t.classList.toggle('more-l',t.scrollLeft>2)}
 $('tabs').addEventListener('scroll',tabsMore,{passive:true});
 function go(t){if(t==='plus')t=last;tab=t;const sb=SUB.some(q=>q[0]===t);if(sb)last=t;if(t!=='ajout'){tpl=null;ghost=null}else{const G1=isGal(w),ok=ptpl>=0&&(TPL[ptpl][1]==='galaxie')===G1;if(tpl===null)setTpl(ok?ptpl:G1?15:4,1);pal();addForm();modl();step3(stp)}add.on=0;cv.classList.toggle('add',t==='ajout'||t==='dieu');$('sub').hidden=!sb;
  for(const[k]of[...TABS,...SUB]){if(k!=='plus')$('t-'+k).hidden=k!==t;const on=k===t||(k==='plus'&&sb);$('b-'+k).setAttribute(SUB.some(q=>q[0]===k)?'aria-pressed':'aria-selected',on)}

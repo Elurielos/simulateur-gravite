@@ -114,7 +114,7 @@ const an=x=>x-TAU*Math.round(x/TAU);
 
 /* ---------- dessin ---------- */
 /* place prise par les panneaux flottants : la scène se centre dans ce qui reste */
-const ins={r:0,b:0};
+const ins={r:0,b:0},SHORT=matchMedia('(max-height:500px) and (orientation:landscape)'),NARROW=matchMedia('(max-width:860px) and (min-height:501px),(max-width:860px) and (orientation:portrait)');
 const side=()=>($('note').open||nap.sheet)&&W-ins.r>800?376:0,CX=()=>(side()+W-ins.r)/2,CY=()=>(H-ins.b)/2,room=()=>Math.max(60,Math.min(W-ins.r-side(),(H-ins.b)*1.1));
 const sx=x=>CX()+(x-cam.x)*cam.s,sy=y=>CY()-(y-cam.y)*cam.s;
 /* position à l'écran, en 2D comme en 3D */
@@ -740,7 +740,7 @@ const TABS=[['astre','Astre'],['ajout','Ajouter'],['dieu','Pouvoirs'],['vie','Vi
 const ICO={astre:'M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M4.2 16.4C2.600 18.300 2.200 19.800 3 20.600c1.500 1.500 7.400-1.900 12.300-6.800S22.100 3 20.600 1.500',ajout:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8',dieu:'M13 2 5 14h6l-1 8 8-12h-6z',vie:'M5 19c0-9 5-14 15-14 0 10-5 15-14 14M5 21c1-5 4-8 8-10',peu:'M6 21V4M6 4h12l-3 4 3 4H6',dim:'M9 5a6 6 0 1 0 0 12A6 6 0 0 0 9 5M15 7a6 6 0 1 1 0 12 6 6 0 0 1 0-12',plus:'M4 20V10M10 20V4M16 20v-7M21 20H3',vue:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'};
 $('tabs').innerHTML=TABS.map(t=>`<button role="tab" id="b-${t[0]}" aria-controls="${t[0]==='plus'?'sub':'t-'+t[0]}"><svg class="i" viewBox="0 0 24 24"><path d="${ICO[t[0]]}"/></svg><span>${t[1]}</span></button>`).join('');$('sub').innerHTML=SUB.map(t=>`<button id="b-${t[0]}">${t[1]}</button>`).join('');
 let last='mes';
-function tabsMore(){const t=$('tabs');if(!matchMedia('(max-width:860px)').matches){t.classList.remove('more-r','more-l');return}t.classList.toggle('more-r',t.scrollLeft+t.clientWidth<t.scrollWidth-2);t.classList.toggle('more-l',t.scrollLeft>2)}
+function tabsMore(){const t=$('tabs');if(!NARROW.matches){t.classList.remove('more-r','more-l');return}t.classList.toggle('more-r',t.scrollLeft+t.clientWidth<t.scrollWidth-2);t.classList.toggle('more-l',t.scrollLeft>2)}
 $('tabs').addEventListener('scroll',tabsMore,{passive:true});
 function go(t){if(t==='plus')t=last;tab=t;const sb=SUB.some(q=>q[0]===t);if(sb)last=t;if(t!=='ajout'){tpl=null;ghost=null}else{const G1=isGal(w),ok=ptpl>=0&&(TPL[ptpl][1]==='galaxie')===G1;if(tpl===null)setTpl(ok?ptpl:G1?15:4,1);pal();addForm();modl();step3(stp)}add.on=0;cv.classList.toggle('add',t==='ajout'||t==='dieu');$('sub').hidden=!sb;
  for(const[k]of[...TABS,...SUB]){if(k!=='plus')$('t-'+k).hidden=k!==t;const on=k===t||(k==='plus'&&sb);$('b-'+k).setAttribute(SUB.some(q=>q[0]===k)?'aria-pressed':'aria-selected',on)}
@@ -1084,7 +1084,9 @@ const qo={dpr:1,det:4,bg:2,glow:1,mesh:1,ms:11};let aq=0;
 function saveCfg(){try{localStorage.setItem(CK,JSON.stringify(cfg))}catch{}}
 /* l'ajustement automatique baisse d'abord la finesse de l'image, puis les détails */
 function quality(){qo.dpr=cfg.res*[1,.8,.8,.62,.5][aq];qo.det=Math.max(2,cfg.det-[0,0,1,2,3][aq]);qo.bg=Math.min(cfg.bg,aq>3?0:aq>1?1:2);qo.glow=cfg.glow;qo.mesh=aq>1?1:cfg.mesh;qo.ms=aq>2?Math.min(cfg.ms,7):cfg.ms}
-function insets(){const a=$('app').classList,wide=innerWidth>860,c=a.contains('cine');ins.r=!wide||c?0:(a.contains('min')?78:cfg.ui.pw+78)+12;ins.b=!wide||c||!cfg.ui.bar?0:$('bar').offsetHeight+16;$('app').style.setProperty('--r',ins.r+'px');$('app').style.setProperty('--b',ins.b+'px')}
+/* taille de l'interface : réglage de la personne, réduit d'office sur un téléphone couché */
+function uiZ(){return cfg.ui.txt/100*(SHORT.matches?.62:1)}
+function insets(){const a=$('app').classList,wide=!NARROW.matches,c=a.contains('cine'),z=uiZ();$('app').style.setProperty('--z',z);ins.r=!wide||c?0:Math.round((a.contains('min')?78:cfg.ui.pw+78)*z)+12;ins.b=!wide||c||!cfg.ui.bar?0:Math.round($('bar').getBoundingClientRect().height)+16;$('app').style.setProperty('--r',ins.r+'px');$('app').style.setProperty('--b',ins.b+'px')}
 function relay(){insets();rez()}
 function cine(v){$('app').classList.toggle('cine',v);relay();if(v)toast('Interface masquée. Touche H, Échap ou le bouton en haut à droite pour la retrouver.')}
 $('cshow').onclick=()=>cine(false);
@@ -1111,7 +1113,7 @@ const RG={quali:[
  ['det','Détail des surfaces','','rg',2,7,1,v=>v+' sur 7'],['bg','Ciel','','se',[[0,'Uni'],[1,'Étoiles'],[2,'Voie lactée']]],['glow','Halos et disques lumineux','Le disque des trous noirs est décoratif : il n’a pas de masse.','sw'],
  ['mesh','Nappe fine','','sw',2,1],['tr','Longueur des traces','','rg',0,3000,100,v=>v?num(v,4)+' points':'aucune'],['dust','Poussières et étoiles de fond','','rg',0,100,10,v=>v+' %'],['ms','Temps de calcul par image','Plus haut, le temps simulé va plus vite. Plus bas, l’image est plus fluide.','rg',3,14,1,v=>v+' ms']],
  mod:[['gr','Relativité','Gravité d’Einstein, limite de la vitesse de la lumière.'],['clk','Horloges relativistes','Retard cumulé de chaque astre.'],['gw','Ondes gravitationnelles'],['rad','Pression de la lumière','Queues de poussière des comètes.'],['vie','Vie','Coupée, les planètes habitées restent figées à leur étape.'],['peu','Peuples et diplomatie'],['vieil','Vieillissement des étoiles'],['pluie','Pluie d’astéroïdes'],['dims','Autres dimensions','Coupées, celles que vous ne regardez pas s’arrêtent.']],
- ui:[['txt','Taille de l’interface','','rg',85,130,5,v=>v+' %'],['pw','Largeur du panneau','','rg',320,520,10,v=>v+' px'],['op','Opacité des panneaux','','rg',50,100,2,v=>v+' %'],['acc','Couleur d’accent','','co'],['top','Titre et scénarios','','sw'],['bar','Barre du temps','','sw'],['zoom','Boutons de zoom','','sw'],['msg','Messages et repères','','sw']]};
+ ui:[['txt','Taille de l’interface','','rg',50,130,5,v=>v+' %'],['pw','Largeur du panneau','','rg',320,520,10,v=>v+' px'],['op','Opacité des panneaux','','rg',50,100,2,v=>v+' %'],['acc','Couleur d’accent','','co'],['top','Titre et scénarios','','sw'],['bar','Barre du temps','','sw'],['zoom','Boutons de zoom','','sw'],['msg','Messages et repères','','sw']]};
 function rowsR(L,p,o){return L.map(([k,l,s,t='sw',a,b,c,f])=>{const id='g-'+p+k,v=o[k],h=`<span>${l}${s?`<small>${nb(s)}</small>`:''}</span>`;if(t==='sw')return`<label class="opt">${h}<input type="checkbox" class="sw" id="${id}"${(a===undefined?v:v===a)?' checked':''}></label>`;if(t==='co')return`<label class="opt">${h}<input type="color" id="${id}" value="${v}"></label>`;if(t==='se')return`<label class="opt">${h}<select id="${id}">${a.map(q=>`<option value="${q[0]}"${q[0]===v?' selected':''}>${q[1]}</option>`).join('')}</select></label>`;return`<label class="sl"><span>${l}<output id="${id}o">${f(v)}</output></span><input type="range" id="${id}" min="${a}" max="${b}" step="${c}" value="${v}">${s?`<small>${nb(s)}</small>`:''}</label>`}).join('')}
 function bindR(L,p,o,after){for(const[k,,,t='sw',a,b,c,f]of L){const e=$('g-'+p+k);if(t==='rg'){e.oninput=()=>{$('g-'+p+k+'o').textContent=f(+e.value);if(p==='u'){o[k]=+e.value;applyCfg(1)}};e.onchange=()=>{o[k]=+e.value;after(k)}}else if(t==='co')e.oninput=()=>{o[k]=e.value;applyCfg(1)};else e.onchange=()=>{o[k]=t==='se'?+e.value:a===undefined?(e.checked?1:0):e.checked?a:b;after(k)}}}
 function regl(){const P=Object.keys(PRS).find(k=>Object.keys(PRS[k]).every(q=>PRS[k][q]===cfg[q]));document.querySelectorAll('#qpre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===P));document.querySelectorAll('#gdrag button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===cfg.drag));$('gauto').checked=!!cfg.auto;$('grot').checked=!!cfg.rot;
@@ -1127,6 +1129,8 @@ $('gonly').onclick=()=>{allMod(0);toast('Il ne reste que la gravité, les chocs 
 $('gfree').onclick=()=>{for(const d of mv.D){d.kf=[];d.kb=0}past=[];hist=[];$('undo').disabled=true;trails.clear();perf();toast('Mémoire libérée : le passé enregistré et les annulations sont effacés.')};
 $('gcine').onclick=()=>cine(true);$('gdef').onclick=()=>{const v=DEF.view;Object.assign(cfg,DEF,{mod:{...MODS},ui:{...DEF.ui}});aq=0;setView(v);allMod(1)};
 regl();setView(cfg.view);
+const UIS=[100,85,70,55];$('zui').onclick=()=>{const t=cfg.ui.txt,v=UIS.find(q=>q<t-1)??100;cfg.ui.txt=v;applyCfg();relay();toast('Interface à '+v+' %')};
+for(const m of[SHORT,NARROW])m.addEventListener?.('change',()=>{relay();tabsMore()});
 
 const ro=new ResizeObserver(size);applyCfg(1);ro.observe($('sky'));ro.observe($('bar'));
 $('note').open=false;
